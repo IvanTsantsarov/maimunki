@@ -20,7 +20,15 @@ MainWindow::MainWindow(QWidget *parent) :
     ui->editDir->setText(mDirStr);
 
     if( !mDirStr.isEmpty())
+    {
         mChanger.addPath(mDirStr);
+        makeFilesList(mDirStr, mFiles);
+    }
+    else
+    {
+        mIconSysTray.showMessage( "Липсват настройки", QString("Моля задайте директория, от която ще се конвертират файловете."), QSystemTrayIcon::Warning);
+        show();
+    }
 
     connect(&mIconSysTray, SIGNAL(activated(QSystemTrayIcon::ActivationReason)), this, SLOT(on_iconSysTray_clicked(QSystemTrayIcon::ActivationReason)) );
     connect(&mChanger, SIGNAL(fileChanged(const QString &)), this, SLOT(on_File_Changed(const QString &)) );
@@ -30,6 +38,10 @@ MainWindow::MainWindow(QWidget *parent) :
     mIconSysTray.show();
     mIconSysTray.showMessage("Здрасти", QString("Авто-конвертора \"Маймунки\" работи в директория\n%1").arg(mDirStr));
     mIconSysTray.setContextMenu(ui->menu);
+
+    // set fixed size
+    setMinimumSize(size());
+    setMaximumSize(size());
 }
 
 MainWindow::~MainWindow()
@@ -61,6 +73,24 @@ void MainWindow::closeEvent(QCloseEvent *event)
     mIsCloseFromMenu = false;
 }
 
+bool MainWindow::makeFilesList(const QString& dirStr, QStringList& outFiles)
+{
+    outFiles.clear();
+
+    QDir dir(dirStr);
+    QStringList filters;
+    filters << "*.*";
+
+    QFileInfoList fiList = dir.entryInfoList(filters, QDir::Files|QDir::NoDotAndDotDot| QDir::Readable);
+    foreach(QFileInfo fi, fiList)
+    {
+        if( fi.suffix().toUpper() == "TXT" )
+            outFiles.append(fi.absoluteFilePath());
+    }
+
+    return true;
+}
+
 
 void MainWindow::on_btnChooseDir_clicked()
 {
@@ -79,6 +109,7 @@ void MainWindow::on_btnChooseDir_clicked()
     s.setValue("dir", mDirStr);
 
     mChanger.addPath(mDirStr);
+    makeFilesList(mDirStr, mFiles);
 }
 
 void MainWindow::on_iconSysTray_clicked(QSystemTrayIcon::ActivationReason reason)
@@ -108,7 +139,31 @@ void MainWindow::on_File_Changed(const QString &path)
 
 void MainWindow::on_Dir_Changed(const QString &path)
 {
-    convert(path);
+    QStringList newFiles, diffFiles;
+    makeFilesList(path, newFiles);
+
+    foreach (QString fNew, newFiles)
+    {
+        bool isFinded = false;
+        foreach (QString fOld, mFiles)
+        {
+            if( fOld == fNew )
+            {
+                isFinded = true;
+                break;
+            }
+        }
+
+        if(!isFinded)
+            diffFiles.append(fNew);
+    }
+
+
+    foreach (QString fDiff, diffFiles)
+    {
+        convert(fDiff);
+        mFiles.append(fDiff);
+    }
 }
 
 bool MainWindow::convert(const QString &path)
@@ -145,6 +200,8 @@ bool MainWindow::convert(const QString &path)
         return false;
     }
 
+
+    mIconSysTray.showMessage( fi.baseName(), QString("Конвертиран успешно!"), QSystemTrayIcon::Information);
 
     return true;
 }

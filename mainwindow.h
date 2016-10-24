@@ -19,6 +19,9 @@ class MainWindow : public QMainWindow
     bool mIsCloseFromMenu;
 
     void closeEvent(QCloseEvent *event);
+    QStringList mFiles;
+
+    bool makeFilesList(const QString& dirStr, QStringList &outFiles);
 
 protected:
 

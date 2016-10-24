@@ -6,8 +6,8 @@
    <rect>
     <x>0</x>
     <y>0</y>
-    <width>400</width>
-    <height>88</height>
+    <width>484</width>
+    <height>66</height>
    </rect>
   </property>
   <property name="contextMenuPolicy">
@@ -60,7 +60,7 @@
     <rect>
      <x>0</x>
      <y>0</y>
-     <width>400</width>
+     <width>484</width>
      <height>21</height>
     </rect>
    </property>
