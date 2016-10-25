@@ -7,14 +7,14 @@
     <x>0</x>
     <y>0</y>
     <width>484</width>
-    <height>93</height>
+    <height>173</height>
    </rect>
   </property>
   <property name="contextMenuPolicy">
    <enum>Qt::NoContextMenu</enum>
   </property>
   <property name="windowTitle">
-   <string>Маймунки</string>
+   <string>ТХТ Конвертор на кодови страници (Маймунки)</string>
   </property>
   <property name="windowIcon">
    <iconset resource="res.qrc">
@@ -62,7 +62,7 @@
         <item>
          <widget class="QLabel" name="label">
           <property name="text">
-           <string>Кодек:</string>
+           <string>Кодова страница:</string>
           </property>
           <property name="alignment">
            <set>Qt::AlignRight|Qt::AlignTrailing|Qt::AlignVCenter</set>
@@ -72,7 +72,7 @@
         <item>
          <widget class="QComboBox" name="comboCodecs">
           <property name="toolTip">
-           <string>Това е предполагаемата кодировката, с която е кодиран входният текстов файл</string>
+           <string>Това е предполагаемата кодировката, с която е кодиран входният текстов файл. Повечето стари счетоводни програми експортират в CP866 (IBM866)</string>
           </property>
          </widget>
         </item>
@@ -89,6 +89,9 @@
        </layout>
       </item>
      </layout>
+    </item>
+    <item>
+     <widget class="QListWidget" name="listFiles"/>
     </item>
    </layout>
   </widget>

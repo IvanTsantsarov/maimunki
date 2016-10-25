@@ -70,6 +70,9 @@ MainWindow::MainWindow(QWidget *parent) :
     connect(mWatcher, SIGNAL(fileChanged(QString)), this, SLOT(on_File_Changed(QString)) );
     connect(mWatcher, SIGNAL(directoryChanged(QString)), this, SLOT(on_Dir_Changed(QString)) );
 
+    // hide watched files
+    ui->listFiles->hide();
+
 }
 
 MainWindow::~MainWindow()
@@ -78,8 +81,8 @@ MainWindow::~MainWindow()
     s.setValue("overwrite", ui->checkOverwrite->isChecked());
 
     disconnect( this, SLOT(on_iconSysTray_clicked(QSystemTrayIcon::ActivationReason)) );
-    disconnect( this, SLOT(on_File_Changed(const QString &)) );
-    disconnect( this, SLOT(on_Dir_Changed(const QString &)) );
+    disconnect( this, SLOT(on_File_Changed(QString)) );
+    disconnect( this, SLOT(on_Dir_Changed(QString)) );
 
     delete mWatcher;
     mWatcher = nullptr;
@@ -146,6 +149,16 @@ void MainWindow::on_Exit_triggered()
     close();
 }
 
+void MainWindow::udpateFilesList()
+{
+    QStringList filesList = mWatcher->files();
+    ui->listFiles->clear();
+
+    foreach (QString fileName, filesList) {
+        ui->listFiles->addItem(fileName);
+    }
+}
+
 void MainWindow::on_Dir_Changed(const QString &dirStr)
 {
     QDir dir(dirStr);
@@ -153,19 +166,45 @@ void MainWindow::on_Dir_Changed(const QString &dirStr)
     filters << "*.txt"<<"*.TXT";
 
     QFileInfoList fiList = dir.entryInfoList(filters, QDir::Files|QDir::NoDotAndDotDot| QDir::Readable);
+    bool isAppend = false;
     foreach(QFileInfo fi, fiList)
     {
         if( fi.baseName().right(5) != "_conv" )
-            mWatcher->addPath(fi.absoluteFilePath());
+        {
+            QString path = fi.absoluteFilePath();
+            if( mWatcher->addPath(path) )
+            {
+                isAppend = true;
+                convert(path);
+            }
+        }
     }
+
+    if(isAppend )
+        udpateFilesList();
 }
 
 void MainWindow::on_File_Changed(const QString &path)
 {
     QFileInfo fi(path);
 
-    if( !fi.exists())
+    // check if this is the last converted file
+    QDateTime lastModified = fi.lastModified();
+    foreach( ModifiedFile* mf, mModifiedFiles)
+    {
+        if( mf->mPath != path )
+            continue;
+
+        if( abs(lastModified.secsTo(mf->mDT)) < 1 )
+            return;
+    }
+
+
+    if(!fi.exists())
+    {
         mWatcher->removePath(fi.absoluteFilePath());
+        udpateFilesList();
+    }
     else
         convert(path);
 }
@@ -208,7 +247,24 @@ bool MainWindow::convert(const QString &path)
         return false;
     }
 
+    QDateTime dt = QDateTime::currentDateTime();
+
     mIconSysTray.showMessage( fi.baseName(), QString("Конвертиран успешно!"), QSystemTrayIcon::Information);
+
+    // set change in modified files
+    bool isFound = false;
+    foreach( ModifiedFile* mf, mModifiedFiles)
+    {
+        if( mf->mPath != path )
+            continue;
+        mf->mDT = dt;
+        isFound = true;
+        break;
+    }
+
+    if( !isFound)
+        mModifiedFiles.append(new ModifiedFile(path, dt));
+
 
     return true;
 }

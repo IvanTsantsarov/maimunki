@@ -1,6 +1,7 @@
 #ifndef MAINWINDOW_H
 #define MAINWINDOW_H
 
+#include <QDateTime>
 #include <QMainWindow>
 #include <QSystemTrayIcon>
 
@@ -10,6 +11,13 @@ namespace Ui {
 class MainWindow;
 }
 
+struct ModifiedFile
+{
+    QString mPath;
+    QDateTime mDT;
+    ModifiedFile(QString path, QDateTime dt) { mPath = path; mDT = dt; }
+};
+
 class MainWindow : public QMainWindow
 {
     Q_OBJECT
@@ -18,12 +26,13 @@ class MainWindow : public QMainWindow
     QString mDirStr;
     QSystemTrayIcon mIconSysTray;
     bool mIsCloseFromMenu;
+    QList<ModifiedFile*> mModifiedFiles;
 
     void closeEvent(QCloseEvent *event);
 
     QTextCodec* mCodec;
 
-protected:
+    void udpateFilesList();
 
 public:
     explicit MainWindow(QWidget *parent = 0);
