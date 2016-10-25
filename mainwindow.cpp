@@ -98,8 +98,8 @@ void MainWindow::closeEvent(QCloseEvent *event)
     {
         // , QMessageBox::Yes | QMessageBox::No) == QMessageBox::Yes
         bool isYes = QMessageBox::question(this, "Изход от Маймунки?",
-                                           "Честно ли искате да деактивирате автоматичния конвертор?",
-                                           "Не бе, шегувах се", "Да, наистина!" ) == 1;
+                                           "Наистина ли искате да изключите автоматичния конвертор?",
+                                           "Нe", "Да!" ) == 1;
         event->setAccepted(isYes);
     }else
     {
