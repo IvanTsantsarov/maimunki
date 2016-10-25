@@ -28,7 +28,6 @@ MainWindow::MainWindow(QWidget *parent) :
     if( !mDirStr.isEmpty())
     {
         mWatcher->addPath(mDirStr);
-        makeFilesList(mDirStr, mFiles);
     }
     else
     {
@@ -125,7 +124,6 @@ void MainWindow::on_btnChooseDir_clicked()
     s.setValue("dir", mDirStr);
 
     mWatcher->addPath(mDirStr);
-    makeFilesList(mDirStr, mFiles);
 }
 
 void MainWindow::on_iconSysTray_clicked(QSystemTrayIcon::ActivationReason reason)
@@ -148,78 +146,33 @@ void MainWindow::on_Exit_triggered()
     close();
 }
 
-bool MainWindow::makeFilesList(const QString& dirStr, QStringList& outFiles)
+void MainWindow::on_Dir_Changed(const QString &dirStr)
 {
-    outFiles.clear();
-
     QDir dir(dirStr);
     QStringList filters;
-    filters << "*.*";
+    filters << "*.txt"<<"*.TXT";
 
     QFileInfoList fiList = dir.entryInfoList(filters, QDir::Files|QDir::NoDotAndDotDot| QDir::Readable);
     foreach(QFileInfo fi, fiList)
     {
-        if( fi.suffix().toUpper() == "TXT" && fi.baseName().right(5) != "_conv" )
-            outFiles.append(fi.absoluteFilePath());
-    }
-
-    return true;
-}
-
-void MainWindow::on_Dir_Changed(const QString &path)
-{
-    QStringList newFiles, diffFiles;
-    makeFilesList(path, newFiles);
-    mWatcher->addPath
-
-    foreach (QString fNew, newFiles)
-    {
-        bool isFinded = false;
-        foreach (QString fOld, mFiles)
-        {
-            if( fOld == fNew )
-            {
-                isFinded = true;
-                break;
-            }
-        }
-
-        if(!isFinded)
-            diffFiles.append(fNew);
-    }
-
-
-    foreach (QString fDiff, diffFiles)
-    {
-        convert(fDiff);
-        mFiles.append(fDiff);
+        if( fi.baseName().right(5) != "_conv" )
+            mWatcher->addPath(fi.absoluteFilePath());
     }
 }
 
 void MainWindow::on_File_Changed(const QString &path)
 {
-    convert(path);
+    QFileInfo fi(path);
+
+    if( !fi.exists())
+        mWatcher->removePath(fi.absoluteFilePath());
+    else
+        convert(path);
 }
 
 bool MainWindow::convert(const QString &path)
 {
     QFileInfo fi(path);
-    if( !fi.exists())
-    {
-        return false;
-    }
-
-    if( fi.suffix().toUpper() != "TXT" )
-    {
-        mIconSysTray.showMessage( fi.baseName(), QString("Файлът не е с txt разширение!"), QSystemTrayIcon::Critical);
-        return false;
-    }
-
-    if( !fi.isReadable() )
-    {
-        mIconSysTray.showMessage( fi.baseName(), QString("Файлът е забранен за четене!"), QSystemTrayIcon::Critical);
-        return false;
-    }
 
     QFile f(path);
     if( !f.open(QIODevice::ReadOnly) )

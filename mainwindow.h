@@ -20,9 +20,6 @@ class MainWindow : public QMainWindow
     bool mIsCloseFromMenu;
 
     void closeEvent(QCloseEvent *event);
-    QStringList mFiles;
-
-    bool makeFilesList(const QString& dirStr, QStringList &outFiles);
 
     QTextCodec* mCodec;
 
@@ -37,7 +34,7 @@ public:
 public slots:
 
     void on_File_Changed(const QString &path);
-    void on_Dir_Changed(const QString &path);
+    void on_Dir_Changed(const QString &dirStr);
 
 private slots:
     void on_btnChooseDir_clicked();
