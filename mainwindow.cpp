@@ -1,4 +1,5 @@
 #include <QFileDialog>
+#include <QFileSystemWatcher>
 #include <QTextCodec>
 #include <QFileInfo>
 #include <QMessageBox>
@@ -13,8 +14,10 @@ MainWindow::MainWindow(QWidget *parent) :
     mIconSysTray(this),
     ui(new Ui::MainWindow)
 {
+    mWatcher = new QFileSystemWatcher;
     mIsCloseFromMenu = false;
     ui->setupUi(this);
+
 
     QSettings s("settings.txt");
     ui->checkOverwrite->setChecked(s.value("overwrite").toBool());
@@ -24,7 +27,7 @@ MainWindow::MainWindow(QWidget *parent) :
 
     if( !mDirStr.isEmpty())
     {
-        mChanger.addPath(mDirStr);
+        mWatcher->addPath(mDirStr);
         makeFilesList(mDirStr, mFiles);
     }
     else
@@ -54,11 +57,6 @@ MainWindow::MainWindow(QWidget *parent) :
     if( itemIndex > 0 )
         ui->comboCodecs->setCurrentIndex(itemIndex);
 
-    // connect signals
-    connect(&mIconSysTray, SIGNAL(activated(QSystemTrayIcon::ActivationReason)), this, SLOT(on_iconSysTray_clicked(QSystemTrayIcon::ActivationReason)) );
-    connect(&mChanger, SIGNAL(fileChanged(const QString &)), this, SLOT(on_File_Changed(const QString &)) );
-    connect(&mChanger, SIGNAL(directoryChanged(const QString &)), this, SLOT(on_Dir_Changed(const QString &)) );
-
     mIconSysTray.setIcon(QIcon(":/icon.png"));
     mIconSysTray.show();
     mIconSysTray.showMessage("Здрасти", QString("Авто-конвертора \"Маймунки\" работи в директория\n%1").arg(mDirStr));
@@ -67,16 +65,25 @@ MainWindow::MainWindow(QWidget *parent) :
     // set fixed size
     setMinimumSize(size());
     setMaximumSize(size());
+
+    // connect signals
+    connect(&mIconSysTray, SIGNAL(activated(QSystemTrayIcon::ActivationReason)), this, SLOT(on_iconSysTray_clicked(QSystemTrayIcon::ActivationReason)) );
+    connect(mWatcher, SIGNAL(fileChanged(QString)), this, SLOT(on_File_Changed(QString)) );
+    connect(mWatcher, SIGNAL(directoryChanged(QString)), this, SLOT(on_Dir_Changed(QString)) );
+
 }
 
 MainWindow::~MainWindow()
 {
-    QSettings s("settings.txt");
+     QSettings s("settings.txt");
     s.setValue("overwrite", ui->checkOverwrite->isChecked());
 
     disconnect( this, SLOT(on_iconSysTray_clicked(QSystemTrayIcon::ActivationReason)) );
     disconnect( this, SLOT(on_File_Changed(const QString &)) );
     disconnect( this, SLOT(on_Dir_Changed(const QString &)) );
+
+    delete mWatcher;
+    mWatcher = nullptr;
 
     mIconSysTray.deleteLater();
     delete ui;
@@ -89,7 +96,7 @@ void MainWindow::closeEvent(QCloseEvent *event)
     {
         // , QMessageBox::Yes | QMessageBox::No) == QMessageBox::Yes
         bool isYes = QMessageBox::question(this, "Изход от Маймунки?",
-                                           "Честно ли искате да деактивирате автоматичния супер хипер мега конвертор?",
+                                           "Честно ли искате да деактивирате автоматичния конвертор?",
                                            "Не бе, шегувах се", "Да, наистина!" ) == 1;
         event->setAccepted(isYes);
     }else
@@ -101,25 +108,6 @@ void MainWindow::closeEvent(QCloseEvent *event)
     mIsCloseFromMenu = false;
 }
 
-bool MainWindow::makeFilesList(const QString& dirStr, QStringList& outFiles)
-{
-    outFiles.clear();
-
-    QDir dir(dirStr);
-    QStringList filters;
-    filters << "*.*";
-
-    QFileInfoList fiList = dir.entryInfoList(filters, QDir::Files|QDir::NoDotAndDotDot| QDir::Readable);
-    foreach(QFileInfo fi, fiList)
-    {
-        if( fi.suffix().toUpper() == "TXT" && fi.baseName().right(5) != "_conv" )
-            outFiles.append(fi.absoluteFilePath());
-    }
-
-    return true;
-}
-
-
 void MainWindow::on_btnChooseDir_clicked()
 {
     QString result = QFileDialog::getExistingDirectory(this, "Изберете директория, в която експортирате/копирате TXT файлове", mDirStr);
@@ -129,14 +117,14 @@ void MainWindow::on_btnChooseDir_clicked()
     if( QDir(mDirStr) == QDir(result))
         return;
 
-    mChanger.removePath(mDirStr);
+    mWatcher->removePath(mDirStr);
 
     mDirStr = result;
     ui->editDir->setText(mDirStr);
     QSettings s("settings.txt");
     s.setValue("dir", mDirStr);
 
-    mChanger.addPath(mDirStr);
+    mWatcher->addPath(mDirStr);
     makeFilesList(mDirStr, mFiles);
 }
 
@@ -160,15 +148,29 @@ void MainWindow::on_Exit_triggered()
     close();
 }
 
-void MainWindow::on_File_Changed(const QString &path)
+bool MainWindow::makeFilesList(const QString& dirStr, QStringList& outFiles)
 {
-    convert(path);
+    outFiles.clear();
+
+    QDir dir(dirStr);
+    QStringList filters;
+    filters << "*.*";
+
+    QFileInfoList fiList = dir.entryInfoList(filters, QDir::Files|QDir::NoDotAndDotDot| QDir::Readable);
+    foreach(QFileInfo fi, fiList)
+    {
+        if( fi.suffix().toUpper() == "TXT" && fi.baseName().right(5) != "_conv" )
+            outFiles.append(fi.absoluteFilePath());
+    }
+
+    return true;
 }
 
 void MainWindow::on_Dir_Changed(const QString &path)
 {
     QStringList newFiles, diffFiles;
     makeFilesList(path, newFiles);
+    mWatcher->addPath
 
     foreach (QString fNew, newFiles)
     {
@@ -192,6 +194,11 @@ void MainWindow::on_Dir_Changed(const QString &path)
         convert(fDiff);
         mFiles.append(fDiff);
     }
+}
+
+void MainWindow::on_File_Changed(const QString &path)
+{
+    convert(path);
 }
 
 bool MainWindow::convert(const QString &path)

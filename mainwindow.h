@@ -2,8 +2,9 @@
 #define MAINWINDOW_H
 
 #include <QMainWindow>
-#include <QFileSystemWatcher>
 #include <QSystemTrayIcon>
+
+class QFileSystemWatcher;
 
 namespace Ui {
 class MainWindow;
@@ -13,7 +14,7 @@ class MainWindow : public QMainWindow
 {
     Q_OBJECT
 
-    QFileSystemWatcher mChanger;
+    QFileSystemWatcher* mWatcher;
     QString mDirStr;
     QSystemTrayIcon mIconSysTray;
     bool mIsCloseFromMenu;
@@ -33,6 +34,11 @@ public:
 
     bool convert(const QString& path);
 
+public slots:
+
+    void on_File_Changed(const QString &path);
+    void on_Dir_Changed(const QString &path);
+
 private slots:
     void on_btnChooseDir_clicked();
     void on_iconSysTray_clicked(QSystemTrayIcon::ActivationReason reason);
@@ -41,8 +47,6 @@ private slots:
 
     void on_Exit_triggered();
 
-    void on_File_Changed(const QString &path);
-    void on_Dir_Changed(const QString &path);
 
     void on_comboCodecs_currentIndexChanged(const QString &codecName);
 
