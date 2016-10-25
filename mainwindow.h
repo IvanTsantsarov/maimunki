@@ -23,6 +23,8 @@ class MainWindow : public QMainWindow
 
     bool makeFilesList(const QString& dirStr, QStringList &outFiles);
 
+    QTextCodec* mCodec;
+
 protected:
 
 public:
@@ -41,6 +43,10 @@ private slots:
 
     void on_File_Changed(const QString &path);
     void on_Dir_Changed(const QString &path);
+
+    void on_comboCodecs_currentIndexChanged(const QString &codecName);
+
+    void on_action_triggered();
 
 private:
     Ui::MainWindow *ui;

@@ -1,4 +1,5 @@
 #include <QFileDialog>
+#include <QTextCodec>
 #include <QFileInfo>
 #include <QMessageBox>
 #include <QCloseEvent>
@@ -16,6 +17,8 @@ MainWindow::MainWindow(QWidget *parent) :
     ui->setupUi(this);
 
     QSettings s("settings.txt");
+    ui->checkOverwrite->setChecked(s.value("overwrite").toBool());
+
     mDirStr = s.value("dir").toString();
     ui->editDir->setText(mDirStr);
 
@@ -30,6 +33,28 @@ MainWindow::MainWindow(QWidget *parent) :
         show();
     }
 
+    // load codecs
+    QString codecName = s.value("codec").toString();
+
+    // set default codec name
+    if( codecName.isEmpty())
+        codecName = "CP866";
+
+    QList<QByteArray> codecs = QTextCodec::availableCodecs();
+    int i = 0, itemIndex = -1;
+    foreach (QByteArray ba, codecs)
+    {
+        QString item = QString::fromLatin1(ba, ba.size());
+        if( codecName == item )
+            itemIndex = i;
+        ui->comboCodecs->addItem( item);
+        i ++;
+    }
+
+    if( itemIndex > 0 )
+        ui->comboCodecs->setCurrentIndex(itemIndex);
+
+    // connect signals
     connect(&mIconSysTray, SIGNAL(activated(QSystemTrayIcon::ActivationReason)), this, SLOT(on_iconSysTray_clicked(QSystemTrayIcon::ActivationReason)) );
     connect(&mChanger, SIGNAL(fileChanged(const QString &)), this, SLOT(on_File_Changed(const QString &)) );
     connect(&mChanger, SIGNAL(directoryChanged(const QString &)), this, SLOT(on_Dir_Changed(const QString &)) );
@@ -46,6 +71,9 @@ MainWindow::MainWindow(QWidget *parent) :
 
 MainWindow::~MainWindow()
 {
+    QSettings s("settings.txt");
+    s.setValue("overwrite", ui->checkOverwrite->isChecked());
+
     disconnect( this, SLOT(on_iconSysTray_clicked(QSystemTrayIcon::ActivationReason)) );
     disconnect( this, SLOT(on_File_Changed(const QString &)) );
     disconnect( this, SLOT(on_Dir_Changed(const QString &)) );
@@ -84,7 +112,7 @@ bool MainWindow::makeFilesList(const QString& dirStr, QStringList& outFiles)
     QFileInfoList fiList = dir.entryInfoList(filters, QDir::Files|QDir::NoDotAndDotDot| QDir::Readable);
     foreach(QFileInfo fi, fiList)
     {
-        if( fi.suffix().toUpper() == "TXT" )
+        if( fi.suffix().toUpper() == "TXT" && fi.baseName().right(5) != "_conv" )
             outFiles.append(fi.absoluteFilePath());
     }
 
@@ -94,7 +122,7 @@ bool MainWindow::makeFilesList(const QString& dirStr, QStringList& outFiles)
 
 void MainWindow::on_btnChooseDir_clicked()
 {
-    QString result = QFileDialog::getExistingDirectory(this, "Изберете директория, в която експортирате TXT файлове", mDirStr);
+    QString result = QFileDialog::getExistingDirectory(this, "Изберете директория, в която експортирате/копирате TXT файлове", mDirStr);
     if( result.isEmpty() )
         return;
 
@@ -193,15 +221,46 @@ bool MainWindow::convert(const QString &path)
         return false;
     }
 
-    QByteArray b = f.readAll();
-    if( b.size() != f.size() )
+    QByteArray src = f.readAll();
+    if( src.size() != f.size() )
     {
         mIconSysTray.showMessage( fi.baseName(), QString("Грешка при четенето на файла!"), QSystemTrayIcon::Critical);
         return false;
     }
+    f.close();
 
+    // write it
+    QString newFileName = ui->checkOverwrite->isChecked() ? fi.absoluteFilePath() :
+            fi.absolutePath() + "/" + fi.baseName() + "_conv" + "." + fi.suffix();
+    f.setFileName(newFileName);
+    if( !f.open(QIODevice::WriteOnly) )
+    {
+        mIconSysTray.showMessage( newFileName, QString("Файлът не може да бъде отворен за писане!"), QSystemTrayIcon::Critical);
+        return false;
+    }
+
+
+    // convert it
+    QByteArray utfConv = mCodec->toUnicode(src).toUtf8();
+    if( f.write(utfConv) != utfConv.size() )
+    {
+        mIconSysTray.showMessage( newFileName, QString("Грешка при записа на файл!"), QSystemTrayIcon::Critical);
+        return false;
+    }
 
     mIconSysTray.showMessage( fi.baseName(), QString("Конвертиран успешно!"), QSystemTrayIcon::Information);
 
     return true;
+}
+
+void MainWindow::on_comboCodecs_currentIndexChanged(const QString &codecName)
+{
+    mCodec = QTextCodec::codecForName(codecName.toLatin1());
+    QSettings s("settings.txt");
+    s.setValue("codec", codecName);
+}
+
+void MainWindow::on_action_triggered()
+{
+    QMessageBox::information(this, "Относно Маймунки", "Маймуки представлява автоматичен конвертор на текстови файлове, който преработва файл, копиран в селектираната директория (папка) до UTF-8 кодировка, която се разчита успешно от 99% от съвременните текстови редактори.\nАвтор: Иван Цънцаров");
 }

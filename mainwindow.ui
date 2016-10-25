@@ -7,7 +7,7 @@
     <x>0</x>
     <y>0</y>
     <width>484</width>
-    <height>66</height>
+    <height>93</height>
    </rect>
   </property>
   <property name="contextMenuPolicy">
@@ -34,6 +34,9 @@
        <layout class="QHBoxLayout" name="horizontalLayout">
         <item>
          <widget class="QLineEdit" name="editDir">
+          <property name="toolTip">
+           <string>Това е избраната от Вас директория. Можете да я промените от бутона вдясно</string>
+          </property>
           <property name="readOnly">
            <bool>true</bool>
           </property>
@@ -44,8 +47,42 @@
         </item>
         <item>
          <widget class="QPushButton" name="btnChooseDir">
+          <property name="toolTip">
+           <string>Нартиснете този бутон за да изберете директория, която автоматично се следи от програмата</string>
+          </property>
           <property name="text">
            <string>Избери директория</string>
+          </property>
+         </widget>
+        </item>
+       </layout>
+      </item>
+      <item>
+       <layout class="QHBoxLayout" name="horizontalLayout_2">
+        <item>
+         <widget class="QLabel" name="label">
+          <property name="text">
+           <string>Кодек:</string>
+          </property>
+          <property name="alignment">
+           <set>Qt::AlignRight|Qt::AlignTrailing|Qt::AlignVCenter</set>
+          </property>
+         </widget>
+        </item>
+        <item>
+         <widget class="QComboBox" name="comboCodecs">
+          <property name="toolTip">
+           <string>Това е предполагаемата кодировката, с която е кодиран входният текстов файл</string>
+          </property>
+         </widget>
+        </item>
+        <item>
+         <widget class="QCheckBox" name="checkOverwrite">
+          <property name="toolTip">
+           <string>Ако сте избрали тази опция, новият файл ще бъде презаписан върху стария. Ако опцията НЕ Е избрана, новият файл ще има _conv суфикс в името си</string>
+          </property>
+          <property name="text">
+           <string>Презапиши файла</string>
           </property>
          </widget>
         </item>
@@ -69,6 +106,8 @@
      <string>Меню</string>
     </property>
     <addaction name="Settings"/>
+    <addaction name="action"/>
+    <addaction name="separator"/>
     <addaction name="Exit"/>
    </widget>
    <addaction name="menu"/>
@@ -81,6 +120,11 @@
   <action name="Exit">
    <property name="text">
     <string>Изход</string>
+   </property>
+  </action>
+  <action name="action">
+   <property name="text">
+    <string>Инфо</string>
    </property>
   </action>
  </widget>
