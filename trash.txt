@@ -1,0 +1,73 @@
+var fl=[],N=0;
+
+function afl(e){
+    var li = document.createElement('li');document.getElementById('list').childNodes[0].appendChild(li);
+    var tx=e.target.result;
+    var s=fl[N].name;
+    //var Nr=(t.match(/\n/g)||[]).length;
+    if(tx.trim().length===0){
+        s+=' : празен файл';
+        li.style.color='yellow';
+    }else{
+        var p=0,ok=true;
+        while(tx.indexOf('\n',p)>=0 && ok){
+            var p1=tx.indexOf('\n',p);
+            var t1=tx.slice(p,p1);
+            if(t1.slice(-3,-1)!=='  ')ok=false;
+            p=p1+1;
+        }
+        if(ok){
+            t1=tx.slice(p,tx.length);
+            if(t1.slice(-2,tx.length)!=='  ')ok=false;
+        }
+        if(ok)s+=' : не е нужна промяна';else{
+            s+=' : корекция';
+            li.style.color='burlywood';
+
+            p=0;var R='';
+            while(tx.indexOf('\n',p)>=0){
+                p1=tx.indexOf('\n',p);
+                if(p>0)p--;
+                t1=tx.slice(p,p1-1);
+                var t2=t1.trimRight(t1)+'  ';
+                if(t2==='  ' && p>0)t2=tx[p]+'  ';
+                R+=t2;
+                p=p1+1;
+            }
+            if(p>0)p--;
+            t1=tx.slice(p,tx.length);
+            t2=t1.trimRight()+'  ';
+            if(t2==='  ' && p>0)t2=tx[p]+'  ';
+            R+=t2;
+
+            var a=document.createElement('a');
+            a.style.display='none';
+            document.body.appendChild(a);
+            a.setAttribute('href', 'data:text/plain;charset=utf-8,' + encodeURIComponent(R));
+            a.setAttribute('download',fl[N].name);
+            a.click();
+            document.body.removeChild(a);
+        }
+    }
+    li.innerHTML=s;
+    N++;
+    if(N<fl.length)rd(N);
+};
+
+function rd(p){
+    var reader = new FileReader();
+    reader.onload= afl;
+    reader.readAsText(fl[p],'CP1251');
+};
+
+function f_in(files) {
+    var el=document.getElementById('list');el.innerHTML='';
+    document.getElementById('ela').style.display='none';
+    fl=[],N=0;
+    if(files.length <1 )return;
+    for(var i=0;i<files.length;i++)if(files[i].type.indexOf("text") === 0)fl.push(files[i]);
+    if(fl.length>0){
+        var ul = document.createElement('ol');el.appendChild(ul);
+        rd(0);
+    }
+}

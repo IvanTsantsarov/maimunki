@@ -93,6 +93,20 @@
     <item>
      <widget class="QListWidget" name="listFiles"/>
     </item>
+    <item>
+     <layout class="QHBoxLayout" name="horizontalLayout_3">
+      <item>
+       <widget class="QPushButton" name="btnChooseFiles">
+        <property name="toolTip">
+         <string>Нартиснете този бутон за да изберете директория, която автоматично се следи от програмата</string>
+        </property>
+        <property name="text">
+         <string>Избери текстови файлове за добавяне на два празни символа на края на реда</string>
+        </property>
+       </widget>
+      </item>
+     </layout>
+    </item>
    </layout>
   </widget>
   <widget class="QMenuBar" name="menuBar">

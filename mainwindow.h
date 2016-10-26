@@ -33,12 +33,13 @@ class MainWindow : public QMainWindow
     QTextCodec* mCodec;
 
     void udpateFilesList();
+    void addSpacesToFile(const QString& path);
 
 public:
     explicit MainWindow(QWidget *parent = 0);
     ~MainWindow();
 
-    bool convert(const QString& path);
+    bool convert(const QString& path, bool isAddSpaces = false);
 
 public slots:
 
@@ -57,6 +58,8 @@ private slots:
     void on_comboCodecs_currentIndexChanged(const QString &codecName);
 
     void on_action_triggered();
+
+    void on_btnChooseFiles_clicked();
 
 private:
     Ui::MainWindow *ui;

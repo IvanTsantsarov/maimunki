@@ -159,6 +159,7 @@ void MainWindow::udpateFilesList()
     }
 }
 
+
 void MainWindow::on_Dir_Changed(const QString &dirStr)
 {
     QDir dir(dirStr);
@@ -209,7 +210,7 @@ void MainWindow::on_File_Changed(const QString &path)
         convert(path);
 }
 
-bool MainWindow::convert(const QString &path)
+bool MainWindow::convert(const QString &path, bool isAddSpaces)
 {
     QFileInfo fi(path);
 
@@ -228,9 +229,11 @@ bool MainWindow::convert(const QString &path)
     }
     f.close();
 
-    // write it
-    QString newFileName = ui->checkOverwrite->isChecked() ? fi.absoluteFilePath() :
+    // choose new file name
+    QString newFileName = ui->checkOverwrite->isChecked() || isAddSpaces ? fi.absoluteFilePath() :
             fi.absolutePath() + "/" + fi.baseName() + "_conv" + "." + fi.suffix();
+
+    // open new file for write only
     f.setFileName(newFileName);
     if( !f.open(QIODevice::WriteOnly) )
     {
@@ -238,24 +241,41 @@ bool MainWindow::convert(const QString &path)
         return false;
     }
 
+    QByteArray dst;
 
-    // convert it
-    QByteArray utfConv = mCodec->toUnicode(src).toUtf8();
-    if( f.write(utfConv) != utfConv.size() )
+    if( isAddSpaces )
+    {
+        // add 2 empty spaces on each row
+        char empty[3]= { ' ', ' ', '\n'};
+
+        QList<QByteArray> rows = src.split('\n');
+        for( int i = 0; i < rows.size(); i ++ )
+        {
+            dst.append(rows[i]);
+            dst.append(empty, sizeof(empty));
+        }
+    }else
+    {
+        // change code page
+        dst = mCodec->toUnicode(src).toUtf8();
+    }
+
+
+    if( f.write(dst) != dst.size() )
     {
         mIconSysTray.showMessage( newFileName, QString("Грешка при записа на файл!"), QSystemTrayIcon::Critical);
         return false;
     }
 
-    QDateTime dt = QDateTime::currentDateTime();
 
-    mIconSysTray.showMessage( fi.baseName(), QString("Конвертиран успешно!"), QSystemTrayIcon::Information);
+    QDateTime dt = QDateTime::currentDateTime();
+    mIconSysTray.showMessage( fi.baseName(), QString("%1 успешно и файла е записан в %2").arg(isAddSpaces ? "Добавени 2 празни символа" : "Конвертиран").arg(newFileName), QSystemTrayIcon::Information);
 
     // set change in modified files
     bool isFound = false;
     foreach( ModifiedFile* mf, mModifiedFiles)
     {
-        if( mf->mPath != path )
+        if( mf->mPath != newFileName )
             continue;
         mf->mDT = dt;
         isFound = true;
@@ -263,11 +283,12 @@ bool MainWindow::convert(const QString &path)
     }
 
     if( !isFound)
-        mModifiedFiles.append(new ModifiedFile(path, dt));
+        mModifiedFiles.append(new ModifiedFile(newFileName, dt));
 
 
     return true;
 }
+
 
 void MainWindow::on_comboCodecs_currentIndexChanged(const QString &codecName)
 {
@@ -279,4 +300,11 @@ void MainWindow::on_comboCodecs_currentIndexChanged(const QString &codecName)
 void MainWindow::on_action_triggered()
 {
     QMessageBox::information(this, "Относно Маймунки", "Маймуки представлява автоматичен конвертор на текстови файлове, който преработва файл, копиран в селектираната директория (папка) до UTF-8 кодировка, която се разчита успешно от 99% от съвременните текстови редактори.\nАвтор: Иван Цънцаров");
+}
+
+
+
+void MainWindow::on_btnChooseFiles_clicked()
+{
+
 }

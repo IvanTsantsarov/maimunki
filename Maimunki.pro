@@ -23,4 +23,5 @@ FORMS    += mainwindow.ui
 RESOURCES += \
     res.qrc
 
-DISTFILES +=
+DISTFILES += \
+    trash.txt
