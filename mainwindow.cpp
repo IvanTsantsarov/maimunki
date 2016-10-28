@@ -246,12 +246,16 @@ bool MainWindow::convert(const QString &path, bool isAddSpaces)
     if( isAddSpaces )
     {
         // add 2 empty spaces on each row
-        char empty[3]= { ' ', ' ', '\n'};
+        char empty[4]= { ' ', ' ', '\r', '\n'};
 
         QList<QByteArray> rows = src.split('\n');
         for( int i = 0; i < rows.size(); i ++ )
         {
-            dst.append(rows[i].trimmed());
+            // remove carriage return character if exists
+            if( *rows[i].end() == '\r')
+                rows[i].resize(rows[i].size()-1);
+
+            dst.append(rows[i]);
             dst.append(empty, sizeof(empty));
         }
     }else
