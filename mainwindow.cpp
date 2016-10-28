@@ -251,7 +251,7 @@ bool MainWindow::convert(const QString &path, bool isAddSpaces)
         QList<QByteArray> rows = src.split('\n');
         for( int i = 0; i < rows.size(); i ++ )
         {
-            dst.append(rows[i]);
+            dst.append(rows[i].trimmed());
             dst.append(empty, sizeof(empty));
         }
     }else
@@ -306,5 +306,14 @@ void MainWindow::on_action_triggered()
 
 void MainWindow::on_btnChooseFiles_clicked()
 {
+
+    QStringList selectedFiles = QFileDialog::getOpenFileNames(this, "Изберете TXT файлове за добавяне на празни символи", mDirStr, "Текстови файлове (*.txt)");
+    if( selectedFiles.isEmpty() )
+        return;
+
+    foreach (QString fileName, selectedFiles)
+    {
+        convert(fileName, true);
+    }
 
 }

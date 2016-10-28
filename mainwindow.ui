@@ -7,7 +7,7 @@
     <x>0</x>
     <y>0</y>
     <width>484</width>
-    <height>173</height>
+    <height>204</height>
    </rect>
   </property>
   <property name="contextMenuPolicy">
@@ -98,7 +98,7 @@
       <item>
        <widget class="QPushButton" name="btnChooseFiles">
         <property name="toolTip">
-         <string>Нартиснете този бутон за да изберете директория, която автоматично се следи от програмата</string>
+         <string>Нартиснете този бутон за да изберете текстови файлове, на който да се добавят два прази символа в края на всеки ред</string>
         </property>
         <property name="text">
          <string>Избери текстови файлове за добавяне на два празни символа на края на реда</string>
