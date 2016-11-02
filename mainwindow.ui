@@ -78,8 +78,11 @@
         </item>
         <item>
          <widget class="QCheckBox" name="checkToLocal">
-          <property name="statusTip">
+          <property name="toolTip">
            <string>Маркирайте, за да се конвертира към избраната от системните настойки на Windows кодова страница. Обикновенн това е  CP1251</string>
+          </property>
+          <property name="statusTip">
+           <string/>
           </property>
           <property name="text">
            <string>Към локалната кодова страница</string>

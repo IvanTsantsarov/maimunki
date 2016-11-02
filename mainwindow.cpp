@@ -402,6 +402,7 @@ void MainWindow::on_btnAddFilesSpaces_clicked()
 
 void MainWindow::autostart(bool isChecked)
 {
+#ifndef  QT_DEBUG
     QSettings s(WINDOWS_REG_AUTOSTART, QSettings::NativeFormat);
     QString path = QCoreApplication::applicationFilePath().replace('/', '\\');
 
@@ -413,6 +414,7 @@ void MainWindow::autostart(bool isChecked)
     {
         s.remove("Majmunki");
     }
+#endif
 }
 
 
