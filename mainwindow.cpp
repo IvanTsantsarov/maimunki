@@ -85,6 +85,13 @@ MainWindow::MainWindow(QWidget *parent) :
         fileSpaces = s.value(QString("filesSpaces/name%1").arg(i)).toString();
     }
 
+    if( !foundInFilesSpacesCombo("prodagbi.txt"))
+        ui->comboFilesSpaces->addItem("prodagbi.txt");
+
+    if( !foundInFilesSpacesCombo("pokupki.txt"))
+        ui->comboFilesSpaces->addItem("pokupki.txt");
+
+
     // Autostart check
     bool isAutostart = s.value("autostart").toBool();
 
@@ -318,22 +325,28 @@ bool MainWindow::convert(const QString &path, bool isAddSpaces)
     if( isAddSpaces )
         return true;
 
-    isFound = false;
+
     QFileInfo fiNew(newFileName);
     QString newName = fiNew.fileName().toUpper();
-    for( int i = 0; i < ui->comboFilesSpaces->count(); i ++)
-    {
-        QString name = ui->comboFilesSpaces->itemText(i).toUpper();
-        if( name == newName)
-        {
-            isFound = true;
-            break;
-        }
-    }
+    if( !foundInFilesSpacesCombo(newName) )
+        return true;
 
     // call recursive this function to add spaces
     return convert(newFileName, true);
 }
+
+bool MainWindow::foundInFilesSpacesCombo(const QString &name)
+{
+    for( int i = 0; i < ui->comboFilesSpaces->count(); i ++)
+    {
+        QString itemName = ui->comboFilesSpaces->itemText(i).toUpper();
+        if( itemName == name)
+            return true;
+    }
+
+    return false;
+}
+
 
 
 void MainWindow::on_comboCodecs_currentIndexChanged(const QString &codecName)

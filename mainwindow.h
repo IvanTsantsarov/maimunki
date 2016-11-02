@@ -35,6 +35,8 @@ class MainWindow : public QMainWindow
     void udpateFilesList();
     void addSpacesToFile(const QString& path);
 
+    bool foundInFilesSpacesCombo(const QString& name);
+
 public:
     explicit MainWindow(QWidget *parent = 0);
     ~MainWindow();
