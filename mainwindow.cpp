@@ -85,6 +85,13 @@ MainWindow::MainWindow(QWidget *parent) :
         fileSpaces = s.value(QString("filesSpaces/name%1").arg(i)).toString();
     }
 
+    // Autostart check
+    bool isAutostart = s.value("autostart").toBool();
+
+    if( ui->checkRegisterWithLogin->isChecked() == isAutostart )
+        registerInStartup(isAutostart);
+
+    ui->checkRegisterWithLogin->setChecked(isAutostart);
 }
 
 MainWindow::~MainWindow()
@@ -381,3 +388,24 @@ void MainWindow::on_btnAddFilesSpaces_clicked()
     QMessageBox::information(this, "Готово!", QString("Файл с име %1 е добавен в списъка за автоматично добавяне на два празни реда.").arg(name));
 }
 
+void MainWindow::registerInStartup(bool isChecked)
+{
+    QSettings s("SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\Run");
+    QString path = QCoreApplication::applicationFilePath();
+    if (isChecked)
+    {
+        s.setValue("Majmunki", path );
+    }
+    else
+    {
+        s.remove("Majmunki");
+    }
+}
+
+
+void MainWindow::on_checkRegisterWithLogin_toggled(bool checked)
+{
+    registerInStartup(checked);
+    QSettings s("settings.txt");
+    s.setValue("autostart", checked);
+}

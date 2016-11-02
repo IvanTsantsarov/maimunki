@@ -107,9 +107,6 @@
      <widget class="QListWidget" name="listFiles"/>
     </item>
     <item>
-     <layout class="QHBoxLayout" name="horizontalLayout_3"/>
-    </item>
-    <item>
      <layout class="QHBoxLayout" name="horizontalLayout_4">
       <item>
        <widget class="QPushButton" name="btnChooseFiles">
@@ -144,6 +141,17 @@
         </property>
         <property name="text">
          <string>Добави</string>
+        </property>
+       </widget>
+      </item>
+     </layout>
+    </item>
+    <item>
+     <layout class="QHBoxLayout" name="horizontalLayout_3">
+      <item>
+       <widget class="QCheckBox" name="checkRegisterWithLogin">
+        <property name="text">
+         <string>Стартирай с Windows</string>
         </property>
        </widget>
       </item>
