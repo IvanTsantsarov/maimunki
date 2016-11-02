@@ -1,6 +1,7 @@
 #include <QFileDialog>
 #include <QFileSystemWatcher>
 #include <QTextCodec>
+#include <QDebug>
 #include <QFileInfo>
 #include <QMessageBox>
 #include <QCloseEvent>
@@ -96,6 +97,8 @@ MainWindow::MainWindow(QWidget *parent) :
 
     // Autostart check
     ui->checkAutostart->setChecked(isAutostart());
+
+    qDebug() << QDir::currentPath();
 }
 
 MainWindow::~MainWindow()
@@ -378,8 +381,6 @@ void MainWindow::on_btnChooseFiles_clicked()
 void MainWindow::on_btnAddFilesSpaces_clicked()
 {
     QString name = ui->comboFilesSpaces->currentText();
-    if( name.right(4).toUpper() != ".txt")
-        name += ".txt";
 
     for( int i = 0; i < ui->comboFilesSpaces->count(); i ++)
     {
@@ -401,8 +402,9 @@ void MainWindow::on_btnAddFilesSpaces_clicked()
 
 void MainWindow::autostart(bool isChecked)
 {
-    QSettings s(WINDOWS_REG_AUTOSTART);
-    QString path = QCoreApplication::applicationFilePath();
+    QSettings s(WINDOWS_REG_AUTOSTART, QSettings::NativeFormat);
+    QString path = QCoreApplication::applicationFilePath().replace('/', '\\');
+
     if (isChecked)
     {
         s.setValue("Majmunki", path );
