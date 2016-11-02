@@ -8,6 +8,9 @@
 #include "mainwindow.h"
 #include "ui_mainwindow.h"
 
+// Default empty spaces files:
+// pokupki.txt
+// prodagbi.txt
 
 MainWindow::MainWindow(QWidget *parent) :
     QMainWindow(parent),
@@ -35,7 +38,7 @@ MainWindow::MainWindow(QWidget *parent) :
         show();
     }
 
-    // load codecs
+    // load codecs INPUT
     QString codecName = s.value("codec").toString();
 
     // set default codec name
@@ -56,6 +59,7 @@ MainWindow::MainWindow(QWidget *parent) :
     if( itemIndex > 0 )
         ui->comboCodecs->setCurrentIndex(itemIndex);
 
+    // set icon
     mIconSysTray.setIcon(QIcon(":/icon.png"));
     mIconSysTray.show();
     mIconSysTray.showMessage("Здрасти", QString("Авто-конвертора \"Маймунки\" работи в директория\n%1").arg(mDirStr));
@@ -72,6 +76,14 @@ MainWindow::MainWindow(QWidget *parent) :
 
     // hide watched files
     ui->listFiles->hide();
+
+    // add all files that needed to be added spaces
+    QString fileSpaces = s.value("filesSpaces/name0").toString();
+    for( int i = 0; !fileSpaces.isEmpty(); i ++)
+    {
+        ui->comboFilesSpaces->addItem(fileSpaces);
+        fileSpaces = s.value(QString("filesSpaces/name%1").arg(i)).toString();
+    }
 
 }
 
@@ -261,7 +273,10 @@ bool MainWindow::convert(const QString &path, bool isAddSpaces)
     }else
     {
         // change code page
-        dst = mCodec->toUnicode(src).toUtf8();
+        if( ui->checkToLocal)
+            dst = mCodec->toUnicode(src).toLocal8Bit();
+        else
+            dst = mCodec->toUnicode(src).toUtf8();
     }
 
 
@@ -270,6 +285,10 @@ bool MainWindow::convert(const QString &path, bool isAddSpaces)
         mIconSysTray.showMessage( newFileName, QString("Грешка при записа на файл!"), QSystemTrayIcon::Critical);
         return false;
     }
+
+    // flush and close dst file
+    f.flush();
+    f.close();
 
 
     QDateTime dt = QDateTime::currentDateTime();
@@ -289,8 +308,24 @@ bool MainWindow::convert(const QString &path, bool isAddSpaces)
     if( !isFound)
         mModifiedFiles.append(new ModifiedFile(newFileName, dt));
 
+    if( isAddSpaces )
+        return true;
 
-    return true;
+    isFound = false;
+    QFileInfo fiNew(newFileName);
+    QString newName = fiNew.fileName().toUpper();
+    for( int i = 0; i < ui->comboFilesSpaces->count(); i ++)
+    {
+        QString name = ui->comboFilesSpaces->itemText(i).toUpper();
+        if( name == newName)
+        {
+            isFound = true;
+            break;
+        }
+    }
+
+    // call recursive this function to add spaces
+    return convert(newFileName, true);
 }
 
 
@@ -321,3 +356,28 @@ void MainWindow::on_btnChooseFiles_clicked()
     }
 
 }
+
+void MainWindow::on_btnAddFilesSpaces_clicked()
+{
+    QString name = ui->comboFilesSpaces->currentText();
+    if( name.right(4).toUpper() != ".txt")
+        name += ".txt";
+
+    for( int i = 0; i < ui->comboFilesSpaces->count(); i ++)
+    {
+        QString comboName = ui->comboFilesSpaces->itemText(i);
+        if(comboName.toUpper() == name.toUpper() )
+        {
+            QMessageBox::critical(this, "Грешка!", QString("Файл с име %1 вече съществува в списъка.").arg(name));
+            return;
+        }
+    }
+
+    ui->comboFilesSpaces->addItem(name);
+
+    QSettings s("settings.txt");
+    s.setValue( QString("filesSpaces/name%1").arg(ui->comboFilesSpaces->count()-1), name);
+
+    QMessageBox::information(this, "Готово!", QString("Файл с име %1 е добавен в списъка за автоматично добавяне на два празни реда.").arg(name));
+}
+

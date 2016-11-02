@@ -6,8 +6,8 @@
    <rect>
     <x>0</x>
     <y>0</y>
-    <width>484</width>
-    <height>204</height>
+    <width>579</width>
+    <height>235</height>
    </rect>
   </property>
   <property name="contextMenuPolicy">
@@ -62,7 +62,7 @@
         <item>
          <widget class="QLabel" name="label">
           <property name="text">
-           <string>Кодова страница:</string>
+           <string>От кодова страница:</string>
           </property>
           <property name="alignment">
            <set>Qt::AlignRight|Qt::AlignTrailing|Qt::AlignVCenter</set>
@@ -73,6 +73,19 @@
          <widget class="QComboBox" name="comboCodecs">
           <property name="toolTip">
            <string>Това е предполагаемата кодировката, с която е кодиран входният текстов файл. Повечето стари счетоводни програми експортират в CP866 (IBM866)</string>
+          </property>
+         </widget>
+        </item>
+        <item>
+         <widget class="QCheckBox" name="checkToLocal">
+          <property name="statusTip">
+           <string>Маркирайте, за да се конвертира към избраната от системните настойки на Windows кодова страница. Обикновенн това е  CP1251</string>
+          </property>
+          <property name="text">
+           <string>Към локалната кодова страница</string>
+          </property>
+          <property name="checked">
+           <bool>true</bool>
           </property>
          </widget>
         </item>
@@ -94,14 +107,43 @@
      <widget class="QListWidget" name="listFiles"/>
     </item>
     <item>
-     <layout class="QHBoxLayout" name="horizontalLayout_3">
+     <layout class="QHBoxLayout" name="horizontalLayout_3"/>
+    </item>
+    <item>
+     <layout class="QHBoxLayout" name="horizontalLayout_4">
       <item>
        <widget class="QPushButton" name="btnChooseFiles">
         <property name="toolTip">
-         <string>Нартиснете този бутон за да изберете текстови файлове, на който да се добавят два прази символа в края на всеки ред</string>
+         <string>Нартиснете този бутон за да изберете РЪЧНО текстови файлове, на който да се добавят два прази символа в края на всеки ред</string>
         </property>
         <property name="text">
-         <string>Избери текстови файлове за добавяне на два празни символа на края на реда</string>
+         <string>Избери ръчно</string>
+        </property>
+       </widget>
+      </item>
+      <item>
+       <widget class="QComboBox" name="comboFilesSpaces">
+        <property name="sizePolicy">
+         <sizepolicy hsizetype="Expanding" vsizetype="Fixed">
+          <horstretch>0</horstretch>
+          <verstretch>0</verstretch>
+         </sizepolicy>
+        </property>
+        <property name="toolTip">
+         <string>Списък с имена на файлове, на които автоматично да се добавят 2 празни символа на всеки ред</string>
+        </property>
+        <property name="editable">
+         <bool>true</bool>
+        </property>
+       </widget>
+      </item>
+      <item>
+       <widget class="QPushButton" name="btnAddFilesSpaces">
+        <property name="toolTip">
+         <string>Натисни за да добавиш име на файл в списъка отляво</string>
+        </property>
+        <property name="text">
+         <string>Добави</string>
         </property>
        </widget>
       </item>
@@ -114,7 +156,7 @@
     <rect>
      <x>0</x>
      <y>0</y>
-     <width>484</width>
+     <width>579</width>
      <height>21</height>
     </rect>
    </property>

@@ -30,7 +30,7 @@ class MainWindow : public QMainWindow
 
     void closeEvent(QCloseEvent *event);
 
-    QTextCodec* mCodec;
+    QTextCodec* mCodec, * mCodecTo;
 
     void udpateFilesList();
     void addSpacesToFile(const QString& path);
@@ -60,6 +60,10 @@ private slots:
     void on_action_triggered();
 
     void on_btnChooseFiles_clicked();
+
+    void on_btnAddFilesSpaces_clicked();
+
+
 
 private:
     Ui::MainWindow *ui;
