@@ -43,7 +43,8 @@ public:
 
     bool convert(const QString& path, bool isAddSpaces = false);
 
-    void registerInStartup(bool isChecked);
+    void autostart(bool isChecked);
+    bool isAutostart();
 public slots:
 
     void on_File_Changed(const QString &path);
@@ -66,7 +67,7 @@ private slots:
 
     void on_btnAddFilesSpaces_clicked();
 
-    void on_checkRegisterWithLogin_toggled(bool checked);
+    void on_checkAutostart_toggled(bool checked);
 
 private:
     Ui::MainWindow *ui;

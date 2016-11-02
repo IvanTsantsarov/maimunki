@@ -149,7 +149,7 @@
     <item>
      <layout class="QHBoxLayout" name="horizontalLayout_3">
       <item>
-       <widget class="QCheckBox" name="checkRegisterWithLogin">
+       <widget class="QCheckBox" name="checkAutostart">
         <property name="text">
          <string>Стартирай с Windows</string>
         </property>

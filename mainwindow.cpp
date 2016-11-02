@@ -12,6 +12,8 @@
 // pokupki.txt
 // prodagbi.txt
 
+#define WINDOWS_REG_AUTOSTART "HKEY_CURRENT_USER\\Software\\Microsoft\\Windows\\CurrentVersion\\Run"
+
 MainWindow::MainWindow(QWidget *parent) :
     QMainWindow(parent),
     mIconSysTray(this),
@@ -93,12 +95,7 @@ MainWindow::MainWindow(QWidget *parent) :
 
 
     // Autostart check
-    bool isAutostart = s.value("autostart").toBool();
-
-    if( ui->checkRegisterWithLogin->isChecked() == isAutostart )
-        registerInStartup(isAutostart);
-
-    ui->checkRegisterWithLogin->setChecked(isAutostart);
+    ui->checkAutostart->setChecked(isAutostart());
 }
 
 MainWindow::~MainWindow()
@@ -335,6 +332,7 @@ bool MainWindow::convert(const QString &path, bool isAddSpaces)
     return convert(newFileName, true);
 }
 
+
 bool MainWindow::foundInFilesSpacesCombo(const QString &name)
 {
     for( int i = 0; i < ui->comboFilesSpaces->count(); i ++)
@@ -401,9 +399,9 @@ void MainWindow::on_btnAddFilesSpaces_clicked()
     QMessageBox::information(this, "Готово!", QString("Файл с име %1 е добавен в списъка за автоматично добавяне на два празни реда.").arg(name));
 }
 
-void MainWindow::registerInStartup(bool isChecked)
+void MainWindow::autostart(bool isChecked)
 {
-    QSettings s("SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\Run");
+    QSettings s(WINDOWS_REG_AUTOSTART);
     QString path = QCoreApplication::applicationFilePath();
     if (isChecked)
     {
@@ -416,9 +414,14 @@ void MainWindow::registerInStartup(bool isChecked)
 }
 
 
-void MainWindow::on_checkRegisterWithLogin_toggled(bool checked)
+bool MainWindow::isAutostart()
 {
-    registerInStartup(checked);
-    QSettings s("settings.txt");
-    s.setValue("autostart", checked);
+    QSettings s(WINDOWS_REG_AUTOSTART);
+    QString path = QCoreApplication::applicationFilePath();
+    return !s.value("Majmunki").toString().isEmpty();
+}
+
+void MainWindow::on_checkAutostart_toggled(bool checked)
+{
+    autostart(checked);
 }
