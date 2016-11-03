@@ -24,6 +24,7 @@ MainWindow::MainWindow(QWidget *parent) :
     mIsCloseFromMenu = false;
     ui->setupUi(this);
 
+    mCodecTo = QTextCodec::codecForName("windows-1251");
 
     QSettings s("settings.txt");
     ui->checkOverwrite->setChecked(s.value("overwrite").toBool());
@@ -33,7 +34,9 @@ MainWindow::MainWindow(QWidget *parent) :
 
     if( !mDirStr.isEmpty())
     {
+#ifndef QT_DEBUG // trash
         mWatcher->addPath(mDirStr);
+#endif
     }
     else
     {
@@ -271,24 +274,26 @@ bool MainWindow::convert(const QString &path, bool isAddSpaces)
 
     if( isAddSpaces )
     {
-        // add 2 empty spaces on each row
-        char empty[4]= { ' ', ' ', '\r', '\n'};
 
-        QList<QByteArray> rows = src.split('\n');
-        for( int i = 0; i < rows.size(); i ++ )
+        dst = src;
+        for( int i = 0; i < (dst.count()-1); i ++ )
         {
-            // remove carriage return character if exists
-            if( *rows[i].end() == '\r')
-                rows[i].resize(rows[i].size()-1);
-
-            dst.append(rows[i]);
-            dst.append(empty, sizeof(empty));
+            if( dst[i] == '\r' && dst[i] == '\n' )
+            {
+                if( (i < 1) || (dst[i-1] != 0x20) )
+                    dst.insert(i, 0x20);
+                if( (i < 2) || (dst[i-1] != 0x20))
+                    dst.insert(i, 0x20);
+            }
         }
+
     }else
     {
         // change code page
         if( ui->checkToLocal)
-            dst = mCodec->toUnicode(src).toLocal8Bit();
+        {
+            dst = mCodecTo->fromUnicode(mCodec->toUnicode(src));
+        }
         else
             dst = mCodec->toUnicode(src).toUtf8();
     }
@@ -352,6 +357,7 @@ bool MainWindow::foundInFilesSpacesCombo(const QString &name)
 
 void MainWindow::on_comboCodecs_currentIndexChanged(const QString &codecName)
 {
+
     mCodec = QTextCodec::codecForName(codecName.toLatin1());
     QSettings s("settings.txt");
     s.setValue("codec", codecName);

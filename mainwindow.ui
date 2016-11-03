@@ -79,13 +79,13 @@
         <item>
          <widget class="QCheckBox" name="checkToLocal">
           <property name="toolTip">
-           <string>Маркирайте, за да се конвертира към избраната от системните настойки на Windows кодова страница. Обикновенн това е  CP1251</string>
+           <string>Маркирайте, за да се конвертира към CP1251. В противен случай ще се конвертира до Unicode</string>
           </property>
           <property name="statusTip">
            <string/>
           </property>
           <property name="text">
-           <string>Към локалната кодова страница</string>
+           <string>Към windows-1251 страница</string>
           </property>
           <property name="checked">
            <bool>true</bool>

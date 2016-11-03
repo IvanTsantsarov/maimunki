@@ -30,7 +30,7 @@ class MainWindow : public QMainWindow
 
     void closeEvent(QCloseEvent *event);
 
-    QTextCodec* mCodec, * mCodecTo;
+    QTextCodec* mCodec = nullptr, * mCodecTo = nullptr;
 
     void udpateFilesList();
     void addSpacesToFile(const QString& path);
