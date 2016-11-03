@@ -246,14 +246,14 @@ bool MainWindow::convert(const QString &path, bool isAddSpaces)
     QFile f(path);
     if( !f.open(QIODevice::ReadOnly) )
     {
-        mIconSysTray.showMessage( fi.baseName(), QString("Файлът не може да бъде отворен за четене!"), QSystemTrayIcon::Critical);
+        QMessageBox::critical(this, fi.baseName(), QString("Файлът не може да бъде отворен за четене!"));
         return false;
     }
 
     QByteArray src = f.readAll();
     if( src.size() != f.size() )
     {
-        mIconSysTray.showMessage( fi.baseName(), QString("Грешка при четенето на файла!"), QSystemTrayIcon::Critical);
+        QMessageBox::critical(this,fi.baseName(), QString("Грешка при четенето на файла!") );
         return false;
     }
     f.close();
@@ -266,7 +266,7 @@ bool MainWindow::convert(const QString &path, bool isAddSpaces)
     f.setFileName(newFileName);
     if( !f.open(QIODevice::WriteOnly) )
     {
-        mIconSysTray.showMessage( newFileName, QString("Файлът не може да бъде отворен за писане!"), QSystemTrayIcon::Critical);
+        QMessageBox::critical(this, newFileName, QString("Файлът не може да бъде отворен за писане!"));
         return false;
     }
 
