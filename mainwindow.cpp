@@ -274,16 +274,39 @@ bool MainWindow::convert(const QString &path, bool isAddSpaces)
 
     if( isAddSpaces )
     {
-
         dst = src;
-        for( int i = 0; i < (dst.count()-1); i ++ )
+
+        if( dst.count() < 2)
         {
-            if( dst[i] == '\r' && dst[i] == '\n' )
+            dst.resize(2);
+            dst[0] = 0x20;
+            dst[1] = 0x20;
+        }else
+        {
+            bool isNewLine = false;
+            for( int i = 0; i < (dst.count()-1); i ++ )
             {
-                if( (i < 1) || (dst[i-1] != 0x20) )
-                    dst.insert(i, 0x20);
-                if( (i < 2) || (dst[i-1] != 0x20))
-                    dst.insert(i, 0x20);
+                if( dst[i] == '\r' && dst[i+1] == '\n' )
+                {
+                    isNewLine = true;
+                    if( (i < 1) || (dst[i-1] != 0x20) )
+                        dst.insert(i, 0x20);
+                    if( (i < 2) || (dst[i-1] != 0x20))
+                        dst.insert(i, 0x20);
+                }
+            }
+
+            if( !isNewLine )
+            {
+                if( dst[dst.count()-1] != 0x20 )
+                {
+                    if( dst[dst.count()-2] != 0x20)
+                    {
+                        dst.append(0x20);
+                        dst.append(0x20);
+                    }else
+                        dst.append(0x20);
+                }
             }
         }
 
