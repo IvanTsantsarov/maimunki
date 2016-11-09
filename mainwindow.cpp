@@ -2,10 +2,13 @@
 #include <QFileSystemWatcher>
 #include <QTextCodec>
 #include <QDebug>
+#include <QTime>
 #include <QFileInfo>
 #include <QMessageBox>
 #include <QCloseEvent>
 #include <QSettings>
+#include <QThread>
+#include <QProcess>
 #include "mainwindow.h"
 #include "ui_mainwindow.h"
 
@@ -244,16 +247,23 @@ bool MainWindow::convert(const QString &path, bool isAddSpaces)
     QFileInfo fi(path);
 
     QFile f(path);
-    if( !f.open(QIODevice::ReadOnly) )
+
+    int openCount = 0;
+    while(!f.open(QIODevice::ReadOnly))
     {
-        QMessageBox::critical(this, fi.baseName(), QString("Файлът не може да бъде отворен за четене!"));
-        return false;
+        QThread::msleep(500);
+        openCount ++;
+        if( openCount > 10)
+        {
+            showPopup( QString("\"%1\" не може да бъде отворен за четене!").arg(fi.fileName()), true);
+            return false;
+        }
     }
 
     QByteArray src = f.readAll();
     if( src.size() != f.size() )
     {
-        QMessageBox::critical(this,fi.baseName(), QString("Грешка при четенето на файла!") );
+        showPopup( QString("\"%1\" при четенето на файла!").arg(fi.fileName()), true);
         return false;
     }
     f.close();
@@ -262,11 +272,13 @@ bool MainWindow::convert(const QString &path, bool isAddSpaces)
     QString newFileName = ui->checkOverwrite->isChecked() || isAddSpaces ? fi.absoluteFilePath() :
             fi.absolutePath() + "/" + fi.baseName() + "_conv" + "." + fi.suffix();
 
+    QFileInfo fiNew(newFileName);
+
     // open new file for write only
     f.setFileName(newFileName);
     if( !f.open(QIODevice::WriteOnly) )
     {
-        QMessageBox::critical(this, newFileName, QString("Файлът не може да бъде отворен за писане!"));
+        showPopup( QString("\"%1\" не може да бъде отворен за писане!").arg(fiNew.fileName()), true);
         return false;
     }
 
@@ -324,7 +336,7 @@ bool MainWindow::convert(const QString &path, bool isAddSpaces)
 
     if( f.write(dst) != dst.size() )
     {
-        mIconSysTray.showMessage( newFileName, QString("Грешка при записа на файл!"), QSystemTrayIcon::Critical);
+        showPopup( QString("\"%1\" при запис!").arg(fiNew.fileName()), true);
         return false;
     }
 
@@ -334,7 +346,8 @@ bool MainWindow::convert(const QString &path, bool isAddSpaces)
 
 
     QDateTime dt = QDateTime::currentDateTime();
-    mIconSysTray.showMessage( fi.baseName(), QString("%1 успешно и файла е записан в %2").arg(isAddSpaces ? "Добавени 2 празни символа" : "Конвертиран").arg(newFileName), QSystemTrayIcon::Information);
+    showPopup( QString("\"%1\" %2").arg(fiNew.fileName())
+               .arg(isAddSpaces ? "добавени 2 празни символа" : "конвертиран"));
 
     // set change in modified files
     bool isFound = false;
@@ -354,7 +367,6 @@ bool MainWindow::convert(const QString &path, bool isAddSpaces)
         return true;
 
 
-    QFileInfo fiNew(newFileName);
     QString newName = fiNew.fileName().toUpper();
     if( !foundInFilesSpacesCombo(newName) )
         return true;
@@ -376,6 +388,32 @@ bool MainWindow::foundInFilesSpacesCombo(const QString &name)
     return false;
 }
 
+void MainWindow::showPopup(const QString &str, bool isError)
+{
+    QTime ct = QTime::currentTime();
+
+    if( mDurPopup && mTimePopup.isValid() && mTimePopup.msecsTo(ct) < 5000 )
+    {
+        mStrPopup += "\n";
+        if( isError) mStrPopup += "ГРЕШКА! ";
+        mStrPopup += str;
+    }else
+    {
+        mTimePopup = ct;
+
+        if( isError)
+        {
+            mStrPopup = "ГРЕШКА! ";
+            mStrPopup += str;
+        }else
+            mStrPopup = str;
+    }
+
+    mDurPopup = mStrPopup.length() > 200 ? 10000 : 5000;
+    mIconSysTray.showMessage("Маймунки", mStrPopup,
+                             isError ? QSystemTrayIcon::Critical : QSystemTrayIcon::Information, mDurPopup);
+}
+
 
 
 void MainWindow::on_comboCodecs_currentIndexChanged(const QString &codecName)
@@ -388,7 +426,7 @@ void MainWindow::on_comboCodecs_currentIndexChanged(const QString &codecName)
 
 void MainWindow::on_action_triggered()
 {
-    QMessageBox::information(this, "Относно Маймунки", "Маймунки представлява автоматичен конвертор на текстови файлове, който преработва файл, копиран в селектираната директория (папка) до UTF-8 кодировка, която се разчита успешно от 99% от съвременните текстови редактори.\nАвтор: Иван Цънцаров");
+    QMessageBox::information(this, "Относно Маймунки версия 1.3", "Маймунки представлява автоматичен конвертор на текстови файлове, който преработва файл, копиран в селектираната директория (папка) до UTF-8 кодировка, която се разчита успешно от 99% от съвременните текстови редактори.\nАвтор: Иван Цънцаров");
 }
 
 

@@ -37,6 +37,12 @@ class MainWindow : public QMainWindow
 
     bool foundInFilesSpacesCombo(const QString& name);
 
+    QTime mTimePopup;
+    ulong mDurPopup = 0ul;
+    QString mStrPopup;
+    void showPopup(const QString& str, bool isError = false);
+
+
 public:
     explicit MainWindow(QWidget *parent = 0);
     ~MainWindow();
