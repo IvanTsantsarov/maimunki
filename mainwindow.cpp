@@ -55,7 +55,8 @@ MainWindow::MainWindow(QWidget *parent) :
         codecName = "CP866";
 
     QList<QByteArray> codecs = QTextCodec::availableCodecs();
-    int i = 0, itemIndex = -1;
+    int i = 1, itemIndex = -1;
+    ui->comboCodecs->addItem("MIK (DOS Cyrillic)");
     foreach (QByteArray ba, codecs)
     {
         QString item = QString::fromLatin1(ba, ba.size());
@@ -73,6 +74,8 @@ MainWindow::MainWindow(QWidget *parent) :
     mIconSysTray.show();
     mIconSysTray.showMessage("Здрасти", QString("Авто-конвертора \"Маймунки\" работи в директория\n%1").arg(mDirStr));
     mIconSysTray.setContextMenu(ui->menu);
+
+
 
     // set fixed size
     setMinimumSize(size());
@@ -301,18 +304,18 @@ bool MainWindow::convert(const QString &path, bool isAddSpaces)
                 if( dst[i] == '\r' && dst[i+1] == '\n' )
                 {
                     isNewLine = true;
-                    if( (i < 1) || (dst[i-1] != 0x20) )
+                    if( (i < 1) || (dst[i-1] != (char)0x20) )
                         dst.insert(i, 0x20);
-                    if( (i < 2) || (dst[i-1] != 0x20))
+                    if( (i < 2) || (dst[i-1] != (char)0x20))
                         dst.insert(i, 0x20);
                 }
             }
 
             if( !isNewLine )
             {
-                if( dst[dst.count()-1] != 0x20 )
+                if( dst[dst.count()-1] != (char)0x20 )
                 {
-                    if( dst[dst.count()-2] != 0x20)
+                    if( dst[dst.count()-2] != (char)0x20)
                     {
                         dst.append(0x20);
                         dst.append(0x20);
@@ -324,8 +327,11 @@ bool MainWindow::convert(const QString &path, bool isAddSpaces)
 
     }else
     {
+        if( ui->comboCodecs->currentIndex() )
+            convertMIKto866(src);
+
         // change code page
-        if( ui->checkToLocal)
+        if( ui->checkToLocal->isChecked())
         {
             dst = mCodecTo->fromUnicode(mCodec->toUnicode(src));
         }
@@ -415,7 +421,6 @@ void MainWindow::showPopup(const QString &str, bool isError)
 }
 
 
-
 void MainWindow::on_comboCodecs_currentIndexChanged(const QString &codecName)
 {
 
@@ -426,7 +431,7 @@ void MainWindow::on_comboCodecs_currentIndexChanged(const QString &codecName)
 
 void MainWindow::on_action_triggered()
 {
-    QMessageBox::information(this, "Относно Маймунки версия 1.3", "Маймунки представлява автоматичен конвертор на текстови файлове, който преработва файл, копиран в селектираната директория (папка) до UTF-8 кодировка, която се разчита успешно от 99% от съвременните текстови редактори.\nАвтор: Иван Цънцаров");
+    QMessageBox::information(this, "Относно Маймунки версия 1.4", "Маймунки представлява автоматичен конвертор на текстови файлове, който преработва файл, копиран в селектираната директория (папка) до UTF-8 кодировка, която се разчита успешно от 99% от съвременните текстови редактори.\nАвтор: Иван Цънцаров");
 }
 
 
@@ -495,4 +500,16 @@ bool MainWindow::isAutostart()
 void MainWindow::on_checkAutostart_toggled(bool checked)
 {
     autostart(checked);
+}
+
+
+QByteArray& MainWindow::convertMIKto866(QByteArray &ba)
+{
+    // fuck you IBM
+    for( int i = 0; i < ba.count(); i ++ )
+    {
+        if(ba[i] >= (char)176 &&  ba[i] <= (char)191 )
+            ba[i] = ba[i] + (char)(224 - 176);
+    }
+    return ba;
 }

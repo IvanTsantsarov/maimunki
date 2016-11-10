@@ -42,6 +42,8 @@ class MainWindow : public QMainWindow
     QString mStrPopup;
     void showPopup(const QString& str, bool isError = false);
 
+    QByteArray &convertMIKto866(QByteArray &ba);
+
 
 public:
     explicit MainWindow(QWidget *parent = 0);
