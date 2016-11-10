@@ -18,6 +18,8 @@
 
 #define WINDOWS_REG_AUTOSTART "HKEY_CURRENT_USER\\Software\\Microsoft\\Windows\\CurrentVersion\\Run"
 
+#define MIK_CODEC_NAME "MIK (DOS Cyrillic)"
+
 MainWindow::MainWindow(QWidget *parent) :
     QMainWindow(parent),
     mIconSysTray(this),
@@ -56,7 +58,7 @@ MainWindow::MainWindow(QWidget *parent) :
 
     QList<QByteArray> codecs = QTextCodec::availableCodecs();
     int i = 1, itemIndex = -1;
-    ui->comboCodecs->addItem("MIK (DOS Cyrillic)");
+    ui->comboCodecs->addItem(MIK_CODEC_NAME);
     foreach (QByteArray ba, codecs)
     {
         QString item = QString::fromLatin1(ba, ba.size());
@@ -327,7 +329,7 @@ bool MainWindow::convert(const QString &path, bool isAddSpaces)
 
     }else
     {
-        if( ui->comboCodecs->currentIndex() == 0 )
+        if( mIsMIK )
             convertMIKto866(src);
 
         // change code page
@@ -423,8 +425,8 @@ void MainWindow::showPopup(const QString &str, bool isError)
 
 void MainWindow::on_comboCodecs_currentIndexChanged(const QString &codecName)
 {
-
-    mCodec = QTextCodec::codecForName(codecName.toLatin1());
+    mIsMIK = codecName == MIK_CODEC_NAME;
+    mCodec = QTextCodec::codecForName(mIsMIK ? "CP866" : codecName.toLatin1());
     QSettings s("settings.txt");
     s.setValue("codec", codecName);
 }

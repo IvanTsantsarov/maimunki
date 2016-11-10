@@ -43,6 +43,7 @@ class MainWindow : public QMainWindow
     void showPopup(const QString& str, bool isError = false);
 
     QByteArray &convertMIKto866(QByteArray &ba);
+    bool mIsMIK = false;
 
 
 public:
