@@ -20,6 +20,8 @@
 
 #define MIK_CODEC_NAME "MIK (DOS Cyrillic)"
 
+
+
 MainWindow::MainWindow(QWidget *parent) :
     QMainWindow(parent),
     mIconSysTray(this),
@@ -307,9 +309,9 @@ bool MainWindow::convert(const QString &path, bool isAddSpaces)
                 {
                     isNewLine = true;
                     if( (i < 1) || (dst[i-1] != (char)0x20) )
-                        dst.insert(i, 0x20);
+                        dst.insert(i, (char)0x20);
                     if( (i < 2) || (dst[i-1] != (char)0x20))
-                        dst.insert(i, 0x20);
+                        dst.insert(i, (char)0x20);
                 }
             }
 
