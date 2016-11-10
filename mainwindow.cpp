@@ -327,7 +327,7 @@ bool MainWindow::convert(const QString &path, bool isAddSpaces)
 
     }else
     {
-        if( ui->comboCodecs->currentIndex() )
+        if( ui->comboCodecs->currentIndex() == 0 )
             convertMIKto866(src);
 
         // change code page
