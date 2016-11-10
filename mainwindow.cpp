@@ -510,8 +510,9 @@ QByteArray& MainWindow::convertMIKto866(QByteArray &ba)
     // fuck you IBM
     for( int i = 0; i < ba.count(); i ++ )
     {
-        if(ba[i] >= (char)176 &&  ba[i] <= (char)191 )
-            ba[i] = ba[i] + (char)(224 - 176);
+        char ch = ba[i];
+        if(ch >= (char)176 &&  ch <= (char)191 )
+            ba[i] = ch + (char)(224 - 176);
     }
     return ba;
 }
