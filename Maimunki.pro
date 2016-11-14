@@ -14,11 +14,14 @@ TEMPLATE = app
 
 
 SOURCES += main.cpp\
-        mainwindow.cpp
+        mainwindow.cpp \
+    dialogcode.cpp
 
-HEADERS  += mainwindow.h
+HEADERS  += mainwindow.h \
+    dialogcode.h
 
-FORMS    += mainwindow.ui
+FORMS    += mainwindow.ui \
+    dialogcode.ui
 
 RESOURCES += \
     res.qrc

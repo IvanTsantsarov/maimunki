@@ -11,6 +11,7 @@
 #include <QProcess>
 #include "mainwindow.h"
 #include "ui_mainwindow.h"
+#include "dialogcode.h"
 
 // Default empty spaces files:
 // pokupki.txt
@@ -27,6 +28,11 @@ MainWindow::MainWindow(QWidget *parent) :
     mIconSysTray(this),
     ui(new Ui::MainWindow)
 {
+
+    DialogCode dc(this);
+    if( !dc.test())
+        exit(-2);
+
     mWatcher = new QFileSystemWatcher;
     mIsCloseFromMenu = false;
     ui->setupUi(this);
